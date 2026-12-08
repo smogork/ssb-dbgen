@@ -1,0 +1,150 @@
+DROP TABLE IF EXISTS customer;
+DROP TABLE IF EXISTS date;
+DROP TABLE IF EXISTS part;
+DROP TABLE IF EXISTS supplier;
+DROP TABLE IF EXISTS lineorder;
+DROP TABLE IF EXISTS lineorder_flat;
+
+CREATE TABLE IF NOT EXISTS customer
+(
+    C_CUSTKEY       BIGINT,
+    C_NAME          VARCHAR,
+    C_ADDRESS       VARCHAR,
+    C_CITY          VARCHAR,
+    C_NATION        VARCHAR,
+    C_REGION        VARCHAR,
+    C_PHONE         VARCHAR,
+    C_MKTSEGMENT    VARCHAR
+);
+
+CREATE TABLE IF NOT EXISTS lineorder
+(
+    LO_ORDERKEY             BIGINT,
+    LO_LINENUMBER           BIGINT,
+    LO_CUSTKEY              BIGINT,
+    LO_PARTKEY              BIGINT,
+    LO_SUPPKEY              BIGINT,
+    LO_ORDERDATE            BIGINT,
+    LO_ORDERPRIORITY        VARCHAR,
+    LO_SHIPPRIORITY         BIGINT,
+    LO_QUANTITY             BIGINT,
+    LO_EXTENDEDPRICE        BIGINT,
+    LO_ORDTOTALPRICE        BIGINT,
+    LO_DISCOUNT             BIGINT,
+    LO_REVENUE              BIGINT,
+    LO_SUPPLYCOST           BIGINT,
+    LO_TAX                  BIGINT,
+    LO_COMMITDATE           BIGINT,
+    LO_SHIPMODE             VARCHAR
+);
+
+CREATE TABLE IF NOT EXISTS part
+(
+    P_PARTKEY       BIGINT,
+    P_NAME          VARCHAR,
+    P_MFGR          VARCHAR,
+    P_CATEGORY      VARCHAR,
+    P_BRAND         VARCHAR,
+    P_COLOR         VARCHAR,
+    P_TYPE          VARCHAR,
+    P_SIZE          BIGINT,
+    P_CONTAINER     VARCHAR
+);
+
+CREATE TABLE IF NOT EXISTS supplier
+(
+    S_SUPPKEY       BIGINT,
+    S_NAME          VARCHAR,
+    S_ADDRESS       VARCHAR,
+    S_CITY          VARCHAR,
+    S_NATION        VARCHAR,
+    S_REGION        VARCHAR,
+    S_PHONE         VARCHAR
+);
+
+CREATE TABLE IF NOT EXISTS date
+(
+    D_DATEKEY            BIGINT,
+    D_DATE               VARCHAR,
+    D_DAYOFWEEK          VARCHAR,
+    D_MONTH              VARCHAR,
+    D_YEAR               BIGINT,
+    D_YEARMONTHNUM       BIGINT,
+    D_YEARMONTH          VARCHAR,
+    D_DAYNUMINWEEK       BIGINT,
+    D_DAYNUMINMONTH      BIGINT,
+    D_DAYNUMINYEAR       BIGINT,
+    D_MONTHNUMINYEAR     BIGINT,
+    D_WEEKNUMINYEAR      BIGINT,
+    D_SELLINGSEASON      VARCHAR,
+    D_LASTDAYINWEEKFL    BIGINT,
+    D_LASTDAYINMONTHFL   BIGINT,
+    D_HOLIDAYFL          BIGINT,
+    D_WEEKDAYFL          BIGINT
+);
+
+-- Load CSV
+COPY customer FROM '/ssb/tables/customer.tbl' WITH (FORMAT csv, DELIMITER ',');
+SELECT COUNT(*) FROM customer;
+COPY date FROM '/ssb/tables/date.tbl' WITH (FORMAT csv);
+SELECT COUNT(*) FROM date;
+COPY part FROM '/ssb/tables/part.tbl' WITH (FORMAT csv);
+SELECT COUNT(*) FROM part;
+COPY supplier FROM '/ssb/tables/supplier.tbl' WITH (FORMAT csv);
+SELECT COUNT(*) FROM supplier;
+COPY lineorder FROM '/ssb/tables/lineorder.tbl' WITH (FORMAT csv);
+SELECT COUNT(*) FROM lineorder;
+
+-- Denormalize the data
+SELECT
+    l.LO_ORDERKEY AS LO_ORDERKEY,
+    l.LO_LINENUMBER AS LO_LINENUMBER,
+    l.LO_CUSTKEY AS LO_CUSTKEY,
+    l.LO_PARTKEY AS LO_PARTKEY,
+    l.LO_SUPPKEY AS LO_SUPPKEY,
+    l.LO_ORDERDATE AS LO_ORDERDATE,
+    l.LO_ORDERPRIORITY AS LO_ORDERPRIORITY,
+    l.LO_SHIPPRIORITY AS LO_SHIPPRIORITY,
+    l.LO_QUANTITY AS LO_QUANTITY,
+    l.LO_EXTENDEDPRICE AS LO_EXTENDEDPRICE,
+    l.LO_ORDTOTALPRICE AS LO_ORDTOTALPRICE,
+    l.LO_DISCOUNT AS LO_DISCOUNT,
+    l.LO_REVENUE AS LO_REVENUE,
+    l.LO_SUPPLYCOST AS LO_SUPPLYCOST,
+    l.LO_TAX AS LO_TAX,
+    l.LO_COMMITDATE AS LO_COMMITDATE,
+    l.LO_SHIPMODE AS LO_SHIPMODE,
+    c.C_NAME AS C_NAME,
+    c.C_ADDRESS AS C_ADDRESS,
+    c.C_CITY AS C_CITY,
+    c.C_NATION AS C_NATION,
+    c.C_REGION AS C_REGION,
+    c.C_PHONE AS C_PHONE,
+    c.C_MKTSEGMENT AS C_MKTSEGMENT,
+    s.S_NAME AS S_NAME,
+    s.S_ADDRESS AS S_ADDRESS,
+    s.S_CITY AS S_CITY,
+    s.S_NATION AS S_NATION,
+    s.S_REGION AS S_REGION,
+    s.S_PHONE AS S_PHONE,
+    p.P_NAME AS P_NAME,
+    p.P_MFGR AS P_MFGR,
+    p.P_CATEGORY AS P_CATEGORY,
+    p.P_BRAND AS P_BRAND,
+    p.P_COLOR AS P_COLOR,
+    p.P_TYPE AS P_TYPE,
+    p.P_SIZE AS P_SIZE,
+    p.P_CONTAINER AS P_CONTAINER,
+    d.D_YEAR AS D_YEAR,
+    d.D_YEARMONTHNUM AS D_YEARMONTHNUM,
+    d.D_YEARMONTH AS D_YEARMONTH,
+    d.D_WEEKNUMINYEAR AS D_WEEKNUMINYEAR
+INTO table lineorder_flat
+FROM lineorder AS l
+     INNER JOIN customer AS c ON c.C_CUSTKEY = l.LO_CUSTKEY
+     INNER JOIN supplier AS s ON s.S_SUPPKEY = l.LO_SUPPKEY
+     INNER JOIN part AS p ON p.P_PARTKEY = l.LO_PARTKEY
+     INNER JOIN date AS d ON d.D_DATEKEY = l.LO_ORDERDATE;
+
+-- Output the flat CSV
+SELECT COUNT(LO_ORDERKEY) FROM lineorder_flat;

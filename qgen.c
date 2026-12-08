@@ -344,6 +344,7 @@ process_options(int cnt, char **args)
                 break;
             case 'v':   /* verbose */
                 flags |= VERBOSE;
+
                 break;
             case 'x':   /* set explain in the queries */
                 flags |= EXPLAIN;

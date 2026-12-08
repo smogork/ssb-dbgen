@@ -269,7 +269,7 @@ mk_order(long index, order_t *o, long upd_num)
 		o->lineorders[lcnt].extended_price = rprice * o->lineorders[lcnt].quantity;
 		o->lineorders[lcnt].revenue = o->lineorders[lcnt].extended_price * ((long)100-o->lineorders[lcnt].discount)/(long)PENNIES;
 		
-		//round off problem with linux if use 0.6
+		/*round off problem with linux if use 0.6*/
 		o->lineorders[lcnt].supp_cost = 6 * rprice /10;
 		
 		o->totalprice +=
@@ -617,8 +617,8 @@ int gen_city(char *cityName, char *nationName){
 
 
 /*
-P_NAME is as long as 55 bytes in TPC-H, which is un¬reasonably large. 
-We reduce it to 22 by limiting to a concatena¬tion of two colors (see [TPC-H], pg 94). 
+P_NAME is as long as 55 bytes in TPC-H, which is unï¿½reasonably large. 
+We reduce it to 22 by limiting to a concatenaï¿½tion of two colors (see [TPC-H], pg 94). 
 We also add a new column named P_COLOR that could be used in queries where currently a 
 color must be chosen by substring from P_NAME.
 */
@@ -699,7 +699,7 @@ mk_date(long index,date_t *d)
     d->yearmonthnum=d->year * 100 + d->monthnuminyear;
 
     sprintf(d->yearmonth,"%.3s%d",d->month,d->year);
-    sprintf(d->date,"%s %d, %d",d->month,d->daynuminmonth,d->year);
+    sprintf(d->date,"%d %s %d",d->daynuminmonth,d->month,d->year);
     
     d->datekey = d->year*10000+d->monthnuminyear*100+ d->daynuminmonth; 
 

@@ -83,7 +83,7 @@
 
 
 static char alpha_num[65] =
-"0123456789abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ,";
+"0123456789abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ_";
 
 #if defined(__STDC__) || defined(__cplusplus)
 #define PROTO(s) s
