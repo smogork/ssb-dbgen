@@ -1,3 +1,14 @@
+**Uwagi dla stduentów uczęszczających na przedmito ISBD**
+
+Zmodyfikowałem repozytorium, aby program budował się na nowszych kompliatorach (sprawdziłem tylko linuxa).
+Do wygenerwoania danych potrzeba programu `dbgen`, można go skompilować poleceniem `make`.
+
+Nastepnie do generowania służy skrypt `isbd_gen.sh`.
+Uruchamia on generator `dbgen` dla wszystkich 5 tabel oraz następnie wykonuje skrypt `denormalize.sql` na bazie PostgreSQL.
+Dla skali 1 (~500M) zadziałą w okolicy minuty. Dla wyższych skali wymagana jest inna baza danych (np. Clickhouse).
+
+Wyprodukowny plik `tables/lineorder_flat.csv` jest gotowy do załadowania do waszych baz danych.
+
 Note: In our research paper we use the SSB instead of SSBM
 Version of 2/28/10: 
 Cardinality of supplier fixed to follow benchmark spec: now 2000*SF

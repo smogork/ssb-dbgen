@@ -7,7 +7,7 @@ DROP TABLE IF EXISTS lineorder_flat;
 
 CREATE TABLE IF NOT EXISTS customer
 (
-    C_CUSTKEY       BIGINT,
+    C_CUSTKEY       BIGINT PRIMARY KEY,
     C_NAME          VARCHAR,
     C_ADDRESS       VARCHAR,
     C_CITY          VARCHAR,
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS lineorder
 
 CREATE TABLE IF NOT EXISTS part
 (
-    P_PARTKEY       BIGINT,
+    P_PARTKEY       BIGINT PRIMARY KEY,
     P_NAME          VARCHAR,
     P_MFGR          VARCHAR,
     P_CATEGORY      VARCHAR,
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS part
 
 CREATE TABLE IF NOT EXISTS supplier
 (
-    S_SUPPKEY       BIGINT,
+    S_SUPPKEY       BIGINT PRIMARY KEY,
     S_NAME          VARCHAR,
     S_ADDRESS       VARCHAR,
     S_CITY          VARCHAR,
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS supplier
 
 CREATE TABLE IF NOT EXISTS date
 (
-    D_DATEKEY            BIGINT,
+    D_DATEKEY            BIGINT PRIMARY KEY,
     D_DATE               VARCHAR,
     D_DAYOFWEEK          VARCHAR,
     D_MONTH              VARCHAR,
@@ -147,4 +147,4 @@ FROM lineorder AS l
      INNER JOIN date AS d ON d.D_DATEKEY = l.LO_ORDERDATE;
 
 -- Output the flat CSV
-SELECT COUNT(LO_ORDERKEY) FROM lineorder_flat;
+COPY lineorder_flat TO '/ssb/tables/lineorder_flat.csv' DELIMITER ',';

@@ -1,0 +1,10 @@
+services:
+  db:
+    image: postgres
+    environment:
+      POSTGRES_PASSWORD: example
+    volumes:
+      - ./tables:/ssb/tables
+      - ./denormalize.sql:/ssb/scripts/denormalize.sql
+    ports:
+      - 5432:5432
